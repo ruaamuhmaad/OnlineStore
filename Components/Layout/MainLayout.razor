@@ -1,0 +1,189 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<div class="modern-dashboard">
+    @if (ShowSidebar)
+    {
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <RadzenIcon Icon="account_balance" Style="font-size:32px; color:#324755; margin-left:12px;" />
+                <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin:0;">
+                    المنصة الإلكترونية
+                </RadzenText>
+            </div>
+
+            <div class="sidebar-menu">
+                <RadzenPanelMenu>
+                    <RadzenPanelMenuItem Text="لوحة التحكم" Icon="dashboard" Path="/dashboard" />
+                    <RadzenPanelMenuItem Text="شحن رصيد" Icon="add_circle" Path="/recharge" />
+                    <RadzenPanelMenuItem Text="حزم الإنترنت" Icon="phone_android" Path="/internet-packages" />
+                    <RadzenPanelMenuItem Text="بطاقات الألعاب" Icon="sports_esports" Path="/gaming-cards" />
+                    <RadzenPanelMenuItem Text="التقارير" Icon="assessment" Path="/reports" />
+                    <RadzenPanelMenuItem Text="الإعدادات" Icon="settings" Path="/settings" />
+                </RadzenPanelMenu>
+            </div>
+
+            <div class="sidebar-footer">
+                <RadzenImage Path="images/user-avatar.png"
+                             Style="width:45px; height:45px; border-radius:50%; border:2px solid rgba(50,71,85,0.3);"
+                             AlternateText="User" />
+                <div style="flex:1; margin-right:12px;">
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:#324755; font-weight:600; margin:0;">
+                        أحمد محمد
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:#B9B0A2; margin:0;">
+                        وكيل معتمد
+                    </RadzenText>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Main Content Area -->
+    <div class="main-area" style="@(ShowSidebar ? "" : "margin-right:0;")">
+        @Body
+    </div>
+</div>
+
+@code {
+    private bool ShowSidebar => !Navigation.Uri.Contains("/login") && Navigation.Uri != Navigation.BaseUri;
+}
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--ice);
+    }
+
+    .modern-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: var(--ice);
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 280px;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 4px 0 20px rgba(50,71,85,0.1);
+        position: fixed;
+        height: 100vh;
+        right: 0;
+        z-index: 100;
+        border-left: 1px solid var(--fossil);
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        padding: 25px 20px;
+        border-bottom: 2px solid var(--ice);
+    }
+
+    .sidebar-menu {
+        flex: 1;
+        padding: 15px 10px;
+        overflow-y: auto;
+    }
+
+        .sidebar-menu .rz-panel-menu {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .sidebar-menu .rz-navigation-item {
+            margin-bottom: 8px;
+            border-radius: 12px;
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .sidebar-menu .rz-navigation-item-wrapper {
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .sidebar-menu .rz-navigation-item-link {
+            padding: 14px 18px !important;
+            color: var(--drab) !important;
+            border-radius: 12px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500;
+            background: transparent !important;
+            border: none !important;
+        }
+
+            .sidebar-menu .rz-navigation-item-link:hover {
+                background: var(--ice) !important;
+                color: var(--rust) !important;
+                transform: translateX(-5px);
+            }
+
+            .sidebar-menu .rz-navigation-item.rz-state-active .rz-navigation-item-link,
+            .sidebar-menu .rz-navigation-item-link.rz-state-active {
+                background: var(--drab) !important;
+                color: white !important;
+                box-shadow: 0 4px 12px rgba(50,71,85,0.3);
+            }
+
+        .sidebar-menu .rz-navigation-item-icon {
+            margin-left: 12px !important;
+            font-size: 20px !important;
+            color: inherit !important;
+        }
+
+    .sidebar-footer {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        border-top: 2px solid var(--ice);
+    }
+
+    /* Main Area */
+    .main-area {
+        flex: 1;
+        margin-right: 280px;
+        padding: 25px 30px;
+        background: var(--ice);
+        overflow-y: auto;
+        max-height: 100vh;
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar
+
+    {
+        width: 70px;
+    }
+
+    .sidebar-header .rz-text,
+    .sidebar-footer > div {
+        display: none;
+    }
+
+    .main-area {
+        margin-right: 70px;
+        padding: 15px;
+    }
+
+    }
+</style>

@@ -1,0 +1,304 @@
+@page "/"
+@using FluentValidation
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>تسجيل الدخول</PageTitle>
+
+<div class="login-page">
+    <div class="login-container">
+        <RadzenCard class="login-card">
+            <div class="card-header">
+                <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1"
+                            Style="color:white; margin-bottom:8px; font-weight:700; text-align:center;">
+                    مرحباً بعودتك!
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body1"
+                            Style="color:rgba(255,255,255,0.9); text-align:center; margin-bottom:35px;">
+                    الرجاء تسجيل الدخول للمتابعة
+                </RadzenText>
+            </div>
+
+            <EditForm Model="@loginModel" OnValidSubmit="@HandleLogin">
+                <FluentValidationValidator />
+
+                <RadzenStack Gap="1.5rem">
+                    <div class="form-group">
+                        <RadzenLabel Text="البريد الإلكتروني" Style="color:white; font-weight:600; font-size:14px; margin-bottom:8px; display:block;" />
+                        <RadzenTextBox @bind-Value="loginModel.Email"
+                                       Placeholder="أدخل بريدك الإلكتروني"
+                                       class="custom-input" />
+                        <ValidationMessage For="@(() => loginModel.Email)" />
+                    </div>
+
+                    <div class="form-group">
+                        <RadzenLabel Text="كلمة المرور" Style="color:white; font-weight:600; font-size:14px; margin-bottom:8px; display:block;" />
+                        <RadzenPassword @bind-Value="loginModel.Password"
+                                        Placeholder="أدخل كلمة المرور"
+                                        class="custom-input" />
+                        <ValidationMessage For="@(() => loginModel.Password)" />
+                    </div>
+
+                    <RadzenStack Orientation="Orientation.Horizontal"
+                                 JustifyContent="JustifyContent.SpaceBetween"
+                                 AlignItems="AlignItems.Center"
+                                 Style="margin-top:8px;">
+                        <RadzenStack Orientation="Orientation.Horizontal"
+                                     AlignItems="AlignItems.Center"
+                                     Gap="0.5rem">
+                            <RadzenCheckBox @bind-Value="loginModel.RememberMe" />
+                            <RadzenLabel Text="تذكرني" Style="color:rgba(255,255,255,0.95); cursor:pointer; margin:0;" />
+                        </RadzenStack>
+                        <RadzenLink Path="/forgot-password"
+                                    Style="color:rgba(255,255,255,0.95); font-weight:600; text-decoration:none;">
+                            نسيت كلمة المرور؟
+                        </RadzenLink>
+                    </RadzenStack>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <RadzenAlert AlertStyle="AlertStyle.Danger"
+                                     Shade="Shade.Lighter"
+                                     Variant="Variant.Flat"
+                                     Style="background:rgba(255,255,255,0.95); color:#c33; border:2px solid #D97D54; font-weight:600;">
+                            ⚠ @errorMessage
+                        </RadzenAlert>
+                    }
+
+                    <RadzenButton ButtonType="ButtonType.Submit"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Disabled="@isLoading"
+                                  class="submit-button"
+                                  Style="width:100%; padding:16px; font-size:17px; font-weight:700; margin-top:8px;">
+                        @if (isLoading)
+                        {
+                            <RadzenStack Orientation="Orientation.Horizontal"
+                                         AlignItems="AlignItems.Center"
+                                         Gap="0.5rem">
+                                <RadzenProgressBarCircular ShowValue="false"
+                                                           Mode="ProgressBarMode.Indeterminate"
+                                                           Size="ProgressBarCircularSize.Small" />
+                                <span>جاري تسجيل الدخول...</span>
+                            </RadzenStack>
+                        }
+                        else
+                        {
+                            <span>تسجيل الدخول</span>
+                        }
+                    </RadzenButton>
+
+                    <RadzenText TextStyle="TextStyle.Body2"
+                                Style="text-align:center; color:rgba(255,255,255,0.95); margin-top:8px;">
+                        ليس لديك حساب؟
+                        <RadzenLink Path="/register"
+                                    Style="color:white; font-weight:700; text-decoration:none; border-bottom:2px solid transparent;">
+                            سجل الآن
+                        </RadzenLink>
+                    </RadzenText>
+                </RadzenStack>
+            </EditForm>
+        </RadzenCard>
+    </div>
+</div>
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+    }
+
+    .login-page {
+        min-height: 100vh;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ice);
+        padding: 20px;
+        overflow: auto;
+    }
+
+    .login-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 550px;
+        margin: 0 auto;
+    }
+
+    .login-card {
+        width: 100%;
+        background: var(--drab) !important;
+        border-radius: 24px !important;
+        padding: 60px 50px !important;
+        box-shadow: 0 20px 60px rgba(50, 71, 85, 0.3) !important;
+        border: none !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(135, 188, 191, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-card::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(217, 125, 84, 0.1);
+            border-radius: 50%;
+            bottom: -60px;
+            left: -60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+    .card-header {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 20px;
+    }
+
+    .login-card form,
+    .login-card .rz-stack {
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-field {
+        margin-bottom: 0 !important;
+    }
+
+        .form-field label {
+            color: white !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            margin-bottom: 8px !important;
+        }
+
+    .custom-input {
+        width: 100%;
+        background: var(--ice) !important;
+        border: 2px solid var(--fossil) !important;
+        border-radius: 12px !important;
+        padding: 14px 18px !important;
+        font-size: 15px !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .custom-input:focus {
+            background: white !important;
+            border-color: var(--sage) !important;
+            box-shadow: 0 0 0 4px rgba(135, 188, 191, 0.15) !important;
+        }
+
+    .submit-button {
+        background: var(--ice) !important;
+        color: var(--drab) !important;
+        border: none !important;
+        border-radius: 12px !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+            background: white !important;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+    .validation-message {
+        color: var(--rust) !important;
+        font-size: 13px !important;
+        margin-top: 6px !important;
+        display: block !important;
+        font-weight: 600 !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .rz-link:hover {
+        text-decoration: underline !important;
+    }
+
+    .rz-form-field {
+        margin-bottom: 0 !important;
+    }
+
+    .rz-textbox,
+    .rz-password {
+        width: 100% !important;
+    }
+
+    .rz-card {
+        margin: 0 !important;
+    }
+
+    @@media (max-width: 768px) {
+        .login-card {
+            padding: 40px 30px !important;
+            max-width: 95%;
+        }
+
+        .card-header h1 {
+            font-size: 26px !important;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .login-page {
+            padding: 15px;
+        }
+
+        .login-card {
+            padding: 30px 20px !important;
+            border-radius: 16px !important;
+        }
+
+        .card-header h1 {
+            font-size: 24px !important;
+        }
+
+        .custom-input {
+            padding: 12px 16px !important;
+        }
+
+        .submit-button {
+            padding: 14px !important;
+        }
+    }
+</style>
+

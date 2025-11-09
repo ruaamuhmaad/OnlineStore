@@ -1,0 +1,474 @@
+﻿@page "/withdraw-balance"
+@using Radzen
+@using Radzen.Blazor
+@using FluentValidation
+@inject NavigationManager Navigation
+
+<PageTitle>سحب رصيد - المنصة الإلكترونية</PageTitle>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:var(--drab); font-weight:700; margin:0;">
+            سحب رصيد
+        </RadzenText>
+    </div>
+    <div class="top-nav-right">
+        <RadzenButton Icon="arrow_back" Text="رجوع" ButtonStyle="ButtonStyle.Light"
+                      Click="@(() => Navigation.NavigateTo("/dashboard"))"
+                      Style="border-radius:10px; padding:10px 20px;" />
+    </div>
+</div>
+
+<RadzenRow Gap="1.5rem">
+    <!-- Balance & Limits Card -->
+    <RadzenColumn Size="12" SizeLG="4">
+        <RadzenCard class="balance-card">
+            <div class="balance-header">
+                <div class="balance-icon">
+                    <RadzenIcon Icon="account_balance" Style="font-size:40px; color:white;" />
+                </div>
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-top:15px;">
+                    الرصيد المتوفر
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H3" Style="color:white; font-weight:700; margin:10px 0;">
+                    1,800.70 ₪
+                </RadzenText>
+            </div>
+
+            <div class="limits-section">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:rgba(255,255,255,0.9); margin-bottom:15px; font-weight:600;">
+                    حدود السحب اليومية
+                </RadzenText>
+                <div class="limit-bar">
+                    <div class="limit-progress" style="width:35%;"></div>
+                </div>
+                <div class="limit-text">
+                    <span>تم سحب: 350 ₪</span>
+                    <span>متبقي: 650 ₪</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <RadzenIcon Icon="info" Style="color:var(--sage); font-size:20px;" />
+                <div style="flex:1; margin-right:10px;">
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin:0;">
+                        الحد الأقصى للسحب اليومي: 1,000 ₪
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin:0;">
+                        الحد الأدنى للسحب: 50 ₪
+                    </RadzenText>
+                </div>
+            </div>
+        </RadzenCard>
+
+        <!-- Recent Withdrawals -->
+        <RadzenCard class="recent-card">
+            <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin-bottom:15px;">
+                آخر عمليات السحب
+            </RadzenText>
+            @foreach (var item in recentWithdrawals)
+            {
+                <div class="withdrawal-item">
+                    <div class="withdrawal-icon">
+                        <RadzenIcon Icon="remove_circle" Style="color:var(--rust); font-size:20px;" />
+                    </div>
+                    <div style="flex:1;">
+                        <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin:0;">
+                            @item.Amount ₪
+                        </RadzenText>
+                        <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                            @item.Date
+                        </RadzenText>
+                    </div>
+                    <RadzenBadge Text="@item.Status"
+                                 BadgeStyle="@(item.Status == "مكتمل" ? BadgeStyle.Success : BadgeStyle.Warning)"
+                                 Shade="Shade.Lighter" />
+                </div>
+            }
+        </RadzenCard>
+    </RadzenColumn>
+
+    <!-- Withdraw Form -->
+    <RadzenColumn Size="12" SizeLG="8">
+        <RadzenCard class="withdraw-form-card">
+            <div class="form-header">
+                <RadzenIcon Icon="account_balance_wallet" Style="font-size:32px; color:var(--drab);" />
+                <RadzenText TextStyle="TextStyle.H5" Style="color:var(--drab); font-weight:700; margin-right:12px;">
+                    طلب سحب رصيد
+                </RadzenText>
+            </div>
+
+            <EditForm Model="@withdrawModel" OnValidSubmit="@HandleWithdraw">
+                <FluentValidationValidator />
+
+                <RadzenRow Gap="1.5rem">
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field">
+                            <RadzenLabel Text="طريقة السحب" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                            <RadzenDropDown @bind-Value="withdrawModel.Method"
+                                            Data="@withdrawMethods"
+                                            Placeholder="اختر طريقة السحب"
+                                            Style="width:100%; border-radius:10px; border:2px solid var(--fossil);" />
+                            <ValidationMessage For="@(() => withdrawModel.Method)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field">
+                            <RadzenLabel Text="المبلغ (شيكل)" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                            <RadzenNumeric @bind-Value="withdrawModel.Amount"
+                                           Placeholder="أدخل المبلغ"
+                                           ShowUpDown="false"
+                                           Style="width:100%; border-radius:10px; border:2px solid var(--fossil);" />
+                            <ValidationMessage For="@(() => withdrawModel.Amount)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12">
+                        <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin-bottom:12px; font-weight:600;">
+                            مبالغ سريعة:
+                        </RadzenText>
+                        <div class="quick-amount-grid">
+                            <RadzenButton Text="50 ₪" Click="@(() => SetAmount(50))"
+                                          ButtonStyle="ButtonStyle.Info" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:var(--sage);" />
+                            <RadzenButton Text="100 ₪" Click="@(() => SetAmount(100))"
+                                          ButtonStyle="ButtonStyle.Info" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:var(--sage);" />
+                            <RadzenButton Text="200 ₪" Click="@(() => SetAmount(200))"
+                                          ButtonStyle="ButtonStyle.Warning" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:var(--rust);" />
+                            <RadzenButton Text="500 ₪" Click="@(() => SetAmount(500))"
+                                          ButtonStyle="ButtonStyle.Warning" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:var(--rust);" />
+                            <RadzenButton Text="1000 ₪" Click="@(() => SetAmount(1000))"
+                                          ButtonStyle="ButtonStyle.Secondary" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:var(--drab);" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field">
+                            <RadzenLabel Text="رقم حساب البنك / المحفظة" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                            <RadzenTextBox @bind-Value="withdrawModel.AccountNumber"
+                                           Placeholder="أدخل رقم الحساب"
+                                           Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                            <ValidationMessage For="@(() => withdrawModel.AccountNumber)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field">
+                            <RadzenLabel Text="رقم الهاتف للتأكيد" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                            <div style="display:flex; gap:10px;">
+                                <RadzenDropDown @bind-Value="withdrawModel.PhonePrefix"
+                                                Data="@phonePrefixes"
+                                                Style="width:100px; border-radius:10px; border:2px solid var(--fossil);" />
+                                <RadzenTextBox @bind-Value="withdrawModel.PhoneNumber"
+                                               Placeholder="XXXXXXX"
+                                               Maxlength="7"
+                                               Style="flex:1; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                            </div>
+                            <ValidationMessage For="@(() => withdrawModel.PhoneNumber)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12">
+                        <div class="form-field">
+                            <RadzenLabel Text="ملاحظات (اختياري)" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                            <RadzenTextArea @bind-Value="withdrawModel.Notes"
+                                            Placeholder="أي ملاحظات إضافية..."
+                                            Rows="3"
+                                            Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                        </div>
+                    </RadzenColumn>
+
+                    @if (!string.IsNullOrEmpty(successMessage))
+                    {
+                        <RadzenColumn Size="12">
+                            <RadzenAlert AlertStyle="AlertStyle.Success" Shade="Shade.Lighter"
+                                         Variant="Variant.Flat" Style="border-radius:12px; background:rgba(135, 188, 191, 0.2); border:2px solid var(--sage); color:var(--drab);">
+                                <RadzenIcon Icon="check_circle" /> @successMessage
+                            </RadzenAlert>
+                        </RadzenColumn>
+                    }
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <RadzenColumn Size="12">
+                            <RadzenAlert AlertStyle="AlertStyle.Danger" Shade="Shade.Lighter"
+                                         Variant="Variant.Flat" Style="border-radius:12px; background:rgba(217, 125, 84, 0.2); border:2px solid var(--rust); color:var(--rust);">
+                                <RadzenIcon Icon="error" /> @errorMessage
+                            </RadzenAlert>
+                        </RadzenColumn>
+                    }
+
+                    <RadzenColumn Size="12">
+                        <div class="withdraw-summary">
+                            <div class="summary-item">
+                                <span>المبلغ المطلوب:</span>
+                                <strong>@withdrawModel.Amount.ToString("N2") ₪</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>رسوم السحب:</span>
+                                <strong>10.00 ₪</strong>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-item total">
+                                <span>سيتم خصم:</span>
+                                <strong>@((withdrawModel.Amount + 10).ToString("N2")) ₪</strong>
+                            </div>
+                            <div class="summary-item receive">
+                                <span>ستستلم:</span>
+                                <strong>@withdrawModel.Amount.ToString("N2") ₪</strong>
+                            </div>
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12">
+                        <RadzenButton ButtonType="ButtonType.Submit"
+                                      Text="تأكيد طلب السحب"
+                                      Icon="send"
+                                      ButtonStyle="ButtonStyle.Success"
+                                      Disabled="@isLoading"
+                                      class="submit-btn"
+                                      Style="width:100%; padding:16px; font-size:17px; font-weight:700; border-radius:12px;">
+                            @if (isLoading)
+                            {
+                                <RadzenProgressBarCircular ShowValue="false"
+                                                           Mode="ProgressBarMode.Indeterminate"
+                                                           Size="ProgressBarCircularSize.Small" />
+                                <span style="margin-right:10px;">جاري المعالجة...</span>
+                            }
+                        </RadzenButton>
+                    </RadzenColumn>
+                </RadzenRow>
+            </EditForm>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 20px 25px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1);
+        margin-bottom: 25px;
+    }
+
+    .balance-card {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%) !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 4px 20px rgba(50, 71, 85, 0.3) !important;
+        margin-bottom: 20px;
+    }
+
+    .balance-header {
+        text-align: center;
+        padding-bottom: 25px;
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+        margin-bottom: 20px;
+    }
+
+    .balance-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--rust) 0%, var(--sage) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        box-shadow: 0 8px 24px rgba(217, 125, 84, 0.3);
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    }
+
+    .limits-section {
+        background: rgba(135, 188, 191, 0.1);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .limit-bar {
+        height: 8px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+
+    .limit-progress {
+        height: 100%;
+        background: linear-gradient(90deg, var(--sage) 0%, var(--rust) 100%);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
+
+    .limit-text {
+        display: flex;
+        justify-content: space-between;
+        color: rgba(255,255,255,0.9);
+        font-size: 12px;
+    }
+
+    .info-box {
+        display: flex;
+        align-items: flex-start;
+        background: rgba(135, 188, 191, 0.1);
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .recent-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 20px !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .withdrawal-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: var(--ice);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+
+        .withdrawal-item:hover {
+            background: var(--fossil);
+            transform: translateX(-3px);
+        }
+
+    .withdrawal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(217, 125, 84, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .withdraw-form-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .form-header {
+        display: flex;
+        align-items: center;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--ice);
+        margin-bottom: 25px;
+    }
+
+    .quick-amount-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 10px;
+    }
+
+    .withdraw-summary {
+        background: linear-gradient(135deg, rgba(217, 125, 84, 0.1) 0%, rgba(135, 188, 191, 0.1) 100%);
+        border-radius: 12px;
+        padding: 20px;
+        border: 2px dashed var(--fossil);
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        color: var(--sand);
+    }
+
+        .summary-item strong {
+            color: var(--drab);
+            font-weight: 700;
+        }
+
+    .summary-divider {
+        height: 2px;
+        background: var(--fossil);
+        margin: 10px 0;
+    }
+
+    .summary-item.total {
+        font-size: 16px;
+        color: var(--rust);
+        font-weight: 700;
+    }
+
+    .summary-item.receive {
+        font-size: 18px;
+        color: var(--drab);
+        font-weight: 700;
+    }
+
+        .summary-item.receive strong {
+            color: var(--sage);
+            font-size: 20px;
+        }
+
+    .submit-btn {
+        background: linear-gradient(135deg, var(--rust) 0%, var(--sage) 100%) !important;
+        border: none !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 125, 84, 0.4) !important;
+        }
+
+    .validation-message {
+        color: var(--rust) !important;
+        background: rgba(217, 125, 84, 0.1);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px !important;
+        margin-top: 8px !important;
+        display: block !important;
+        font-weight: 600 !important;
+        border-right: 3px solid var(--rust);
+    }
+</style>
+

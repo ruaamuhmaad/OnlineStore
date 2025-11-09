@@ -1,0 +1,445 @@
+﻿@page "/settings"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>الإعدادات - المنصة الإلكترونية</PageTitle>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:var(--drab); font-weight:700; margin:0;">
+            الإعدادات
+        </RadzenText>
+    </div>
+</div>
+
+<RadzenRow Gap="1.5rem">
+    <!-- Profile Card -->
+    <RadzenColumn Size="12" SizeLG="4">
+        <RadzenCard class="profile-card">
+            <div class="profile-header">
+                <div class="avatar-container">
+                    <RadzenImage Path="images/user-avatar.png"
+                                 Style="width:120px; height:120px; border-radius:50%; border:5px solid white; box-shadow:0 4px 20px rgba(50, 71, 85, 0.3);"
+                                 AlternateText="User" />
+                    <RadzenButton Icon="photo_camera"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  class="change-photo-btn"
+                                  Size="ButtonSize.Small" />
+                </div>
+                <RadzenText TextStyle="TextStyle.H5" Style="color:white; font-weight:700; margin:15px 0 5px 0; text-align:center;">
+                    أحمد محمد
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:rgba(255,255,255,0.9); margin:0 0 10px 0; text-align:center;">
+                    +970592978629
+                </RadzenText>
+                <RadzenBadge Text="وكيل معتمد"
+                             BadgeStyle="BadgeStyle.Success"
+                             Style="background:var(--sage); color:var(--drab); font-weight:700; padding:6px 16px; border-radius:20px;" />
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-box">
+                    <RadzenIcon Icon="account_balance_wallet" Style="color:var(--sage); font-size:24px; margin-bottom:8px;" />
+                    <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                        1,800.70 ₪
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                        الرصيد المتوفر
+                    </RadzenText>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <RadzenIcon Icon="history" Style="color:var(--rust); font-size:24px; margin-bottom:8px;" />
+                    <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                        150
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                        إجمالي العمليات
+                    </RadzenText>
+                </div>
+            </div>
+        </RadzenCard>
+
+        <!-- Quick Actions -->
+        <RadzenCard class="quick-actions-card">
+            <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin-bottom:15px;">
+                إجراءات سريعة
+            </RadzenText>
+            <RadzenButton Text="تغيير كلمة المرور"
+                          Icon="lock"
+                          ButtonStyle="ButtonStyle.Light"
+                          class="action-btn"
+                          Style="width:100%; margin-bottom:10px;" />
+            <RadzenButton Text="تحديث البريد الإلكتروني"
+                          Icon="email"
+                          ButtonStyle="ButtonStyle.Light"
+                          class="action-btn"
+                          Style="width:100%; margin-bottom:10px;" />
+            <RadzenButton Text="تسجيل الخروج"
+                          Icon="logout"
+                          ButtonStyle="ButtonStyle.Danger"
+                          class="logout-btn"
+                          Click="@HandleLogout"
+                          Style="width:100%;" />
+        </RadzenCard>
+    </RadzenColumn>
+
+    <!-- Settings Tabs -->
+    <RadzenColumn Size="12" SizeLG="8">
+        <RadzenCard class="settings-card">
+            <RadzenTabs>
+                <!-- Personal Information Tab -->
+                <RadzenTabsItem Text="المعلومات الشخصية">
+                    <div class="tab-content">
+                        <RadzenRow Gap="1rem">
+                            <RadzenColumn Size="12" SizeMD="6">
+                                <div class="form-field">
+                                    <RadzenLabel Text="الاسم الكامل" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                    <RadzenTextBox Value="أحمد محمد"
+                                                   Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                </div>
+                            </RadzenColumn>
+                            <RadzenColumn Size="12" SizeMD="6">
+                                <div class="form-field">
+                                    <RadzenLabel Text="البريد الإلكتروني" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                    <RadzenTextBox Value="admin@test.com"
+                                                   Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                </div>
+                            </RadzenColumn>
+                            <RadzenColumn Size="12" SizeMD="6">
+                                <div class="form-field">
+                                    <RadzenLabel Text="رقم الهاتف" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                    <RadzenTextBox Value="+970592978629"
+                                                   Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                </div>
+                            </RadzenColumn>
+                            <RadzenColumn Size="12" SizeMD="6">
+                                <div class="form-field">
+                                    <RadzenLabel Text="العنوان" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                    <RadzenTextBox Value="جباع، الضفة الغربية"
+                                                   Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                </div>
+                            </RadzenColumn>
+                            <RadzenColumn Size="12">
+                                <RadzenButton Text="حفظ التغييرات"
+                                              Icon="save"
+                                              ButtonStyle="ButtonStyle.Success"
+                                              class="save-btn" />
+                            </RadzenColumn>
+                        </RadzenRow>
+                    </div>
+                </RadzenTabsItem>
+
+                <!-- Account Settings Tab -->
+                <RadzenTabsItem Text="إعدادات الحساب">
+                    <div class="tab-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <RadzenIcon Icon="notifications" Style="font-size:24px; color:var(--drab);" />
+                                <div style="flex:1; margin-right:15px;">
+                                    <RadzenText TextStyle="TextStyle.Body1" Style="color:var(--drab); font-weight:600; margin:0;">
+                                        الإشعارات
+                                    </RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                                        تلقي إشعارات عن العمليات والعروض
+                                    </RadzenText>
+                                </div>
+                                <RadzenSwitch @bind-Value="@notificationsEnabled" />
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <RadzenIcon Icon="email" Style="font-size:24px; color:var(--drab);" />
+                                <div style="flex:1; margin-right:15px;">
+                                    <RadzenText TextStyle="TextStyle.Body1" Style="color:var(--drab); font-weight:600; margin:0;">
+                                        إشعارات البريد الإلكتروني
+                                    </RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                                        تلقي رسائل على البريد الإلكتروني
+                                    </RadzenText>
+                                </div>
+                                <RadzenSwitch @bind-Value="@emailNotifications" />
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <RadzenIcon Icon="security" Style="font-size:24px; color:var(--drab);" />
+                                <div style="flex:1; margin-right:15px;">
+                                    <RadzenText TextStyle="TextStyle.Body1" Style="color:var(--drab); font-weight:600; margin:0;">
+                                        المصادقة الثنائية
+                                    </RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                                        حماية إضافية لحسابك
+                                    </RadzenText>
+                                </div>
+                                <RadzenSwitch @bind-Value="@twoFactorAuth" />
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <RadzenIcon Icon="language" Style="font-size:24px; color:var(--drab);" />
+                                <div style="flex:1; margin-right:15px;">
+                                    <RadzenText TextStyle="TextStyle.Body1" Style="color:var(--drab); font-weight:600; margin:0;">
+                                        اللغة
+                                    </RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                                        اختر لغة العرض
+                                    </RadzenText>
+                                </div>
+                                <RadzenDropDown Data="@languages"
+                                                @bind-Value="@selectedLanguage"
+                                                Style="width:150px; border-radius:8px;" />
+                            </div>
+                        </div>
+                    </div>
+                </RadzenTabsItem>
+
+                <!-- Security Tab -->
+                <RadzenTabsItem Text="الأمان">
+                    <div class="tab-content">
+                        <div class="security-section">
+                            <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin-bottom:15px;">
+                                تغيير كلمة المرور
+                            </RadzenText>
+                            <RadzenRow Gap="1rem">
+                                <RadzenColumn Size="12">
+                                    <div class="form-field">
+                                        <RadzenLabel Text="كلمة المرور الحالية" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                        <RadzenPassword Placeholder="أدخل كلمة المرور الحالية"
+                                                        Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                    </div>
+                                </RadzenColumn>
+                                <RadzenColumn Size="12" SizeMD="6">
+                                    <div class="form-field">
+                                        <RadzenLabel Text="كلمة المرور الجديدة" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                        <RadzenPassword Placeholder="أدخل كلمة المرور الجديدة"
+                                                        Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                    </div>
+                                </RadzenColumn>
+                                <RadzenColumn Size="12" SizeMD="6">
+                                    <div class="form-field">
+                                        <RadzenLabel Text="تأكيد كلمة المرور" Style="font-weight:600; color:var(--drab); margin-bottom:8px; display:block;" />
+                                        <RadzenPassword Placeholder="أعد إدخال كلمة المرور"
+                                                        Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                                    </div>
+                                </RadzenColumn>
+                                <RadzenColumn Size="12">
+                                    <RadzenButton Text="تحديث كلمة المرور"
+                                                  Icon="lock"
+                                                  ButtonStyle="ButtonStyle.Success"
+                                                  class="save-btn" />
+                                </RadzenColumn>
+                            </RadzenRow>
+                        </div>
+
+                        <div class="security-section" style="margin-top:30px;">
+                            <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin-bottom:15px;">
+                                الجلسات النشطة
+                            </RadzenText>
+                            @foreach (var session in activeSessions)
+                            {
+                                <div class="session-item">
+                                    <RadzenIcon Icon="@session.Icon" Style="font-size:24px; color:var(--drab);" />
+                                    <div style="flex:1; margin-right:15px;">
+                                        <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin:0;">
+                                            @session.Device
+                                        </RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:0;">
+                                            @session.Location • @session.Time
+                                        </RadzenText>
+                                    </div>
+                                    @if (session.IsCurrent)
+                                    {
+                                        <RadzenBadge Text="الجلسة الحالية" BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenButton Text="إنهاء" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Text" Size="ButtonSize.Small" />
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </RadzenTabsItem>
+            </RadzenTabs>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 20px 25px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1);
+        margin-bottom: 25px;
+    }
+
+    .profile-card {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%) !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 4px 20px rgba(50, 71, 85, 0.3) !important;
+        margin-bottom: 20px;
+    }
+
+    .profile-header {
+        text-align: center;
+        padding-bottom: 25px;
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+        margin-bottom: 20px;
+    }
+
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+
+    .change-photo-btn {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+        background: linear-gradient(135deg, var(--sage) 0%, var(--rust) 100%) !important;
+        border: 3px solid white !important;
+        box-shadow: 0 4px 12px rgba(217, 125, 84, 0.3) !important;
+    }
+
+    .profile-stats {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 20px 10px;
+        background: rgba(135, 188, 191, 0.1);
+        border-radius: 12px;
+    }
+
+    .stat-box {
+        text-align: center;
+        flex: 1;
+    }
+
+    .stat-divider {
+        width: 2px;
+        height: 60px;
+        background: rgba(255,255,255,0.2);
+    }
+
+    .quick-actions-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 20px !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .action-btn {
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        border: 2px solid var(--fossil) !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .action-btn:hover {
+            border-color: var(--sage) !important;
+            background: rgba(135, 188, 191, 0.1) !important;
+        }
+
+    .logout-btn {
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        background: linear-gradient(135deg, var(--rust) 0%, var(--sage) 100%) !important;
+        border: none !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 125, 84, 0.4) !important;
+        }
+
+    .settings-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .tab-content {
+        padding: 20px 0;
+    }
+
+    .setting-item {
+        padding: 20px;
+        background: var(--ice);
+        border-radius: 12px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+
+        .setting-item:hover {
+            background: var(--fossil);
+            transform: translateX(-3px);
+        }
+
+    .setting-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .security-section {
+        background: var(--ice);
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .session-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: white;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        border: 2px solid var(--fossil);
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, var(--sage) 0%, var(--rust) 100%) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        padding: 12px 30px !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 125, 84, 0.4) !important;
+        }
+</style>
+

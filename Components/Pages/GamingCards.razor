@@ -1,0 +1,360 @@
+﻿@page "/gaming-cards"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>بطاقات الألعاب - المنصة الإلكترونية</PageTitle>
+
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:#324755; font-weight:700; margin:0;">
+            بطاقات الألعاب
+        </RadzenText>
+    </div>
+
+    <div class="top-nav-center">
+        <div class="search-box">
+            <RadzenIcon Icon="search" Style="color:#B9B0A2; font-size:18px; position:absolute; right:15px; top:50%; transform:translateY(-50%);" />
+            <RadzenTextBox @bind-Value="@searchQuery"
+                           Placeholder="ابحث عن بطاقة لعبة..."
+                           Style="width:100%; border-radius:12px; padding:12px 45px 12px 15px; border:1px solid #C8D1D3; background:#F0F3F4;"
+                           @oninput="@((ChangeEventArgs args) => FilterCards())" />
+        </div>
+    </div>
+</div>
+
+<div class="categories-section">
+    <RadzenButton Text="الكل"
+                  ButtonStyle="@(selectedCategory == "الكل" ? ButtonStyle.Success : ButtonStyle.Light)"
+                  class="category-btn"
+                  Click="@(() => SelectCategory("الكل"))" />
+    <RadzenButton Text="PUBG Mobile"
+                  ButtonStyle="@(selectedCategory == "PUBG" ? ButtonStyle.Success : ButtonStyle.Light)"
+                  class="category-btn"
+                  Click="@(() => SelectCategory("PUBG"))" />
+    <RadzenButton Text="Free Fire"
+                  ButtonStyle="@(selectedCategory == "FreeFire" ? ButtonStyle.Success : ButtonStyle.Light)"
+                  class="category-btn"
+                  Click="@(() => SelectCategory("FreeFire"))" />
+    <RadzenButton Text="PlayStation"
+                  ButtonStyle="@(selectedCategory == "PS" ? ButtonStyle.Success : ButtonStyle.Light)"
+                  class="category-btn"
+                  Click="@(() => SelectCategory("PS"))" />
+    <RadzenButton Text="Steam"
+                  ButtonStyle="@(selectedCategory == "Steam" ? ButtonStyle.Success : ButtonStyle.Light)"
+                  class="category-btn"
+                  Click="@(() => SelectCategory("Steam"))" />
+</div>
+
+<RadzenRow Gap="1.5rem" Style="margin-top:30px;">
+    @foreach (var card in filteredCards)
+    {
+        <RadzenColumn Size="12" SizeMD="6" SizeLG="4" SizeXL="3">
+            <RadzenCard class="gaming-card-unified">
+                <div class="gaming-card-header-unified">
+                    <div class="game-logo-unified">
+                        <img src="@card.LogoUrl" alt="@card.GameName" style="width:100%; height:100%; object-fit:contain; border-radius:50%;" />
+                    </div>
+
+                    <RadzenBadge Text="@card.Badge"
+                                 BadgeStyle="BadgeStyle.Danger"
+                                 Style="position:absolute; top:12px; left:12px; font-weight:700; padding:5px 12px; border-radius:20px; background:#D97D54; color:white;"
+                                 Visible="@(!string.IsNullOrEmpty(card.Badge))" />
+                </div>
+
+                <div class="gaming-card-content-unified">
+                    <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin:0 0 5px 0;">
+                        @card.GameName
+                    </RadzenText>
+
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:#B9B0A2; margin:0 0 15px 0; font-size:13px;">
+                        @card.Description
+                    </RadzenText>
+
+                    <div class="card-details-unified">
+                        <div class="detail-badge-unified">
+                            <RadzenIcon Icon="stars" Style="color:#D97D54; font-size:16px;" />
+                            <span>@card.Amount</span>
+                        </div>
+                        <div class="detail-badge-unified">
+                            <RadzenIcon Icon="flash_on" Style="color:#87BCBF; font-size:16px;" />
+                            <span>فوري</span>
+                        </div>
+                    </div>
+
+                    <div class="price-section-unified">
+                        <div>
+                            <RadzenText TextStyle="TextStyle.Caption" Style="color:#B9B0A2; margin:0; font-size:11px;">
+                                السعر
+                            </RadzenText>
+                            <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin:0;">
+                                @card.Price ₪
+                            </RadzenText>
+                        </div>
+                        @if (!string.IsNullOrEmpty(card.OriginalPrice))
+                        {
+                            <RadzenText TextStyle="TextStyle.Caption" Style="color:#D97D54; margin:0; font-size:12px; font-weight:600;">
+                                <del>@card.OriginalPrice ₪</del>
+                            </RadzenText>
+                        }
+                    </div>
+
+                    <RadzenButton Text="شراء الآن"
+                                  Icon="shopping_cart"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  class="buy-btn-unified"
+                                  Click="@(() => BuyCard(card))" />
+                </div>
+            </RadzenCard>
+        </RadzenColumn>
+    }
+</RadzenRow>
+
+<div style="margin-top:50px;">
+    <div class="section-title">
+        <RadzenIcon Icon="local_fire_department" Style="color:#D97D54; font-size:28px;" />
+        <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin:0;">
+            البطاقات الأكثر مبيعاً
+        </RadzenText>
+    </div>
+
+    <RadzenRow Gap="1.5rem" Style="margin-top:25px;">
+        @foreach (var card in gamingCards.Where(c => c.IsFeatured).Take(4))
+        {
+            <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                <RadzenCard class="featured-card-unified">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="featured-logo-unified">
+                            <RadzenIcon Icon="sports_esports" Style="color:white; font-size:24px;" />
+                        </div>
+                        <div style="flex:1;">
+                            <RadzenText TextStyle="TextStyle.Body1" Style="color:#324755; font-weight:700; margin:0 0 3px 0; font-size:14px;">
+                                @card.GameName
+                            </RadzenText>
+                            <RadzenText TextStyle="TextStyle.Caption" Style="color:#B9B0A2; margin:0; font-size:12px;">
+                                @card.Amount
+                            </RadzenText>
+                        </div>
+                        <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin:0;">
+                            @card.Price ₪
+                        </RadzenText>
+                    </div>
+                </RadzenCard>
+            </RadzenColumn>
+        }
+    </RadzenRow>
+</div>
+
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+    }
+
+    .top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        padding: 20px 30px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1);
+        margin-bottom: 25px;
+    }
+
+    .top-nav-left {
+        flex: 1;
+    }
+
+    .top-nav-center {
+        flex: 2;
+        display: flex;
+        justify-content: center;
+        margin: 0 20px;
+    }
+
+    .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .categories-section {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .category-btn {
+        padding: 10px 24px !important;
+        border-radius: 25px !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        transition: all 0.3s ease !important;
+        border: 2px solid var(--fossil) !important;
+        background: white !important;
+        color: var(--drab) !important;
+    }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50,71,85,0.2) !important;
+            background: var(--ice) !important;
+        }
+
+    .gaming-card-unified {
+        background: white !important;
+        border-radius: 18px !important;
+        padding: 0 !important;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        box-shadow: 0 4px 16px rgba(50,71,85,0.12) !important;
+        border: 2px solid var(--fossil) !important;
+    }
+
+        .gaming-card-unified:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(50,71,85,0.25) !important;
+            border-color: var(--drab) !important;
+        }
+
+    .gaming-card-header-unified {
+        height: 160px;
+        background: var(--drab);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 20px;
+    }
+
+    .game-logo-unified {
+        width: 110px;
+        height: 110px;
+        background: white;
+        border-radius: 50%;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .gaming-card-unified:hover .game-logo-unified {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+
+    .gaming-card-content-unified {
+        padding: 22px;
+        background: white;
+    }
+
+    .card-details-unified {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .detail-badge-unified {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        background: var(--ice);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--drab);
+        border: 1px solid var(--fossil);
+    }
+
+    .price-section-unified {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        padding: 15px;
+        background: var(--ice);
+        border-radius: 12px;
+        border: 1px solid var(--fossil);
+    }
+
+    .buy-btn-unified {
+        width: 100%;
+        padding: 13px 20px !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        background: var(--drab) !important;
+        border: none !important;
+        box-shadow: 0 4px 12px rgba(50,71,85,0.3) !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .buy-btn-unified:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50,71,85,0.4) !important;
+            background: var(--rust) !important;
+        }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .featured-card-unified {
+        background: white !important;
+        border: 2px solid var(--fossil) !important;
+        border-radius: 14px !important;
+        padding: 18px !important;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(50,71,85,0.08) !important;
+    }
+
+        .featured-card-unified:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(50,71,85,0.18) !important;
+            border-color: var(--drab) !important;
+        }
+
+    .featured-logo-unified {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--rust);
+        box-shadow: 0 4px 12px rgba(217,125,84,0.3);
+    }
+
+    @@media (max-width: 768px) {
+        .top-nav
+
+    {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .top-nav-center {
+        width: 100%;
+        margin: 0;
+    }
+
+    .categories-section {
+        justify-content: center;
+    }
+
+    }
+</style>

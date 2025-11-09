@@ -1,0 +1,306 @@
+﻿@page "/internet-packages"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>حزم الإنترنت - المنصة الإلكترونية</PageTitle>
+
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:#324755; font-weight:700; margin:0;">
+            حزم الإنترنت
+        </RadzenText>
+    </div>
+
+    <div class="top-nav-center">
+        <div class="search-box">
+            <RadzenIcon Icon="search" Style="color:#B9B0A2; font-size:18px; position:absolute; right:15px; top:50%; transform:translateY(-50%);" />
+            <RadzenTextBox @bind-Value="@searchQuery"
+                           @bind-Value:event="oninput"
+                           Placeholder="ابحث عن حزمة إنترنت..."
+                           Style="width:100%; border-radius:12px; padding:12px 45px 12px 15px; border:1px solid #C8D1D3; background:#F0F3F4;"
+                           Change="FilterPackages" />
+        </div>
+    </div>
+</div>
+
+<RadzenRow Gap="1.5rem" Style="margin-top:25px;">
+    @foreach (var package in filteredPackages)
+    {
+        <RadzenColumn Size="12" SizeMD="6" SizeLG="4" SizeXL="3">
+            <RadzenCard class="package-card-unified">
+                <div class="package-header-unified">
+                    <div class="package-icon-circle-unified">
+                        <RadzenIcon Icon="@package.Icon" Style="font-size:36px; color:#324755;" />
+                    </div>
+                    <RadzenBadge Text="@package.Badge"
+                                 BadgeStyle="BadgeStyle.Success"
+                                 Style="position:absolute; top:15px; left:15px; background:#D97D54; color:white; font-weight:700; padding:6px 12px; border-radius:8px;"
+                                 Visible="@(!string.IsNullOrEmpty(package.Badge))" />
+                </div>
+
+                <div class="package-content-unified">
+                    <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin:0 0 8px 0; text-align:center;">
+                        @package.Name
+                    </RadzenText>
+
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:#B9B0A2; margin:0 0 20px 0; text-align:center; font-size:14px;">
+                        @package.Description
+                    </RadzenText>
+
+                    <div class="package-details-unified">
+                        <div class="detail-item-unified">
+                            <RadzenIcon Icon="data_usage" Style="color:#324755; font-size:22px;" />
+                            <RadzenText TextStyle="TextStyle.Body2" Style="color:#324755; margin:0; font-size:13px; font-weight:600;">
+                                @package.DataSize
+                            </RadzenText>
+                        </div>
+                        <div class="detail-item-unified">
+                            <RadzenIcon Icon="schedule" Style="color:#324755; font-size:22px;" />
+                            <RadzenText TextStyle="TextStyle.Body2" Style="color:#324755; margin:0; font-size:13px; font-weight:600;">
+                                @package.Duration
+                            </RadzenText>
+                        </div>
+                        <div class="detail-item-unified">
+                            <RadzenIcon Icon="network_check" Style="color:#324755; font-size:22px;" />
+                            <RadzenText TextStyle="TextStyle.Body2" Style="color:#324755; margin:0; font-size:13px; font-weight:600;">
+                                @package.Speed
+                            </RadzenText>
+                        </div>
+                    </div>
+
+                    <div class="package-price-unified">
+                        <RadzenText TextStyle="TextStyle.H3" Style="color:#324755; font-weight:700; margin:0;">
+                            @package.Price ₪
+                        </RadzenText>
+                        <RadzenText TextStyle="TextStyle.Caption" Style="color:#D97D54; margin:0; font-size:13px; font-weight:600;" Visible="@(!string.IsNullOrEmpty(package.OriginalPrice))">
+                            <del>@package.OriginalPrice ₪</del>
+                        </RadzenText>
+                    </div>
+
+                    <RadzenButton Text="اشترك الآن"
+                                  Icon="shopping_cart"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  class="subscribe-btn-unified"
+                                  Click="@(() => GoToSubscription(package))" />
+                </div>
+            </RadzenCard>
+        </RadzenColumn>
+    }
+</RadzenRow>
+
+<div style="margin-top:40px;">
+    <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin-bottom:20px;">
+        الباقات الأكثر شعبية
+    </RadzenText>
+
+    <RadzenRow Gap="1.5rem">
+        @foreach (var package in internetPackages.Where(p => p.IsPopular).Take(3))
+        {
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenCard class="popular-package-card-unified">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <div class="popular-icon-unified">
+                            <RadzenIcon Icon="@package.Icon" Style="color:white; font-size:28px;" />
+                        </div>
+                        <div style="flex:1;">
+                            <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin:0 0 4px 0;">
+                                @package.Name
+                            </RadzenText>
+                            <RadzenText TextStyle="TextStyle.Body2" Style="color:#B9B0A2; margin:0; font-size:13px;">
+                                @package.DataSize • @package.Duration
+                            </RadzenText>
+                        </div>
+                        <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin:0;">
+                            @package.Price ₪
+                        </RadzenText>
+                    </div>
+                </RadzenCard>
+            </RadzenColumn>
+        }
+    </RadzenRow>
+</div>
+
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+    }
+
+    .top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        padding: 20px 30px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1);
+        margin-bottom: 30px;
+    }
+
+    .top-nav-left {
+        flex: 1;
+    }
+
+    .top-nav-center {
+        flex: 2;
+        display: flex;
+        justify-content: center;
+        margin: 0 20px;
+    }
+
+    .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .package-card-unified {
+        background: white !important;
+        border-radius: 20px !important;
+        padding: 0 !important;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        box-shadow: 0 4px 15px rgba(50,71,85,0.12) !important;
+        border: 2px solid var(--fossil) !important;
+        position: relative;
+    }
+
+        .package-card-unified:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 30px rgba(50,71,85,0.25) !important;
+            border-color: var(--drab) !important;
+        }
+
+    .package-header-unified {
+        padding: 30px 20px 20px;
+        position: relative;
+        text-align: center;
+        background: var(--ice);
+    }
+
+    .package-icon-circle-unified {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 4px 16px rgba(50,71,85,0.2);
+        transition: all 0.3s ease;
+        border: 3px solid var(--fossil);
+    }
+
+    .package-card-unified:hover .package-icon-circle-unified {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--drab);
+        border-color: var(--drab);
+    }
+
+        .package-card-unified:hover .package-icon-circle-unified .rz-icon {
+            color: white !important;
+        }
+
+    .package-content-unified {
+        padding: 25px;
+        background: white;
+    }
+
+    .package-details-unified {
+        display: flex;
+        justify-content: space-around;
+        gap: 10px;
+        margin: 25px 0;
+        padding: 20px 15px;
+        background: var(--ice);
+        border-radius: 14px;
+        border: 1px solid var(--fossil);
+    }
+
+    .detail-item-unified {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .package-price-unified {
+        text-align: center;
+        margin: 25px 0 20px;
+        padding: 20px;
+        background: var(--ice);
+        border-radius: 14px;
+        border: 2px dashed var(--fossil);
+    }
+
+    .subscribe-btn-unified {
+        width: 100%;
+        padding: 14px 20px !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        transition: all 0.3s ease !important;
+        background: var(--drab) !important;
+        border: none !important;
+        box-shadow: 0 4px 12px rgba(50,71,85,0.3) !important;
+    }
+
+        .subscribe-btn-unified:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50,71,85,0.4) !important;
+            background: var(--rust) !important;
+        }
+
+    .popular-package-card-unified {
+        background: white !important;
+        border: 2px solid var(--fossil) !important;
+        border-radius: 14px !important;
+        padding: 20px !important;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1) !important;
+    }
+
+        .popular-package-card-unified:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(50,71,85,0.2) !important;
+            border-color: var(--drab) !important;
+        }
+
+    .popular-icon-unified {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--rust);
+        box-shadow: 0 4px 12px rgba(217,125,84,0.3);
+    }
+
+    @@media (max-width: 768px) {
+        .top-nav
+
+    {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .top-nav-center {
+        width: 100%;
+        margin: 0;
+    }
+
+    .package-details-unified {
+        flex-direction: column;
+    }
+
+    }
+</style>

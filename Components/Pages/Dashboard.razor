@@ -1,0 +1,337 @@
+@page "/dashboard"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>لوحة التحكم - المنصة الإلكترونية</PageTitle>
+
+
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:#324755; font-weight:700; margin:0;">
+            لوحة التحكم
+        </RadzenText>
+    </div>
+
+    <div class="top-nav-center">
+        <div class="search-box">
+            <RadzenIcon Icon="search" Style="color:#B9B0A2; font-size:18px; position:absolute; right:15px; top:50%; transform:translateY(-50%);" />
+            <RadzenTextBox Placeholder="ابحث عن أي شيء..."
+                           Style="width:100%; border-radius:12px; padding:12px 45px 12px 15px; border:1px solid #C8D1D3; background:#F0F3F4;" />
+        </div>
+    </div>
+</div>
+
+<RadzenRow Gap="1rem" Style="margin-top:25px;">
+    @foreach (var stat in topStats)
+    {
+        <RadzenColumn Size="12" SizeMD="6" SizeLG="2">
+            <RadzenCard class="compact-stat-card">
+                <div class="compact-icon">
+                    <RadzenIcon Icon="@stat.Icon" Style="font-size:28px; color:white;" />
+                </div>
+                <RadzenText TextStyle="TextStyle.H4" Style="color:#324755; font-weight:700; margin:8px 0 2px 0;">@stat.Value</RadzenText>
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:#324755; margin:0; font-size:12px;">@stat.Label</RadzenText>
+            </RadzenCard>
+        </RadzenColumn>
+    }
+</RadzenRow>
+
+<RadzenRow class="equal-height-row" Gap="1.5rem" Style="margin-top:25px;">
+    <RadzenColumn Size="12" SizeLG="4">
+        <RadzenCard class="info-card stats-card">
+            <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin-bottom:20px;">إحصائيات اليوم</RadzenText>
+            @foreach (var stat in dailyStats)
+            {
+                <div class="stat-item">
+                    <div class="stat-item-icon">
+                        <RadzenIcon Icon="@stat.Icon" Style="color:white; font-size:20px;" />
+                    </div>
+                    <div class="stat-item-content">
+                        <RadzenText TextStyle="TextStyle.Body2" Style="color:#324755; margin:0; font-size:12px;">@stat.Label</RadzenText>
+                        <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin:0;">@stat.Value</RadzenText>
+                    </div>
+                    <div class="stat-badge @stat.BadgeClass">@stat.BadgeText</div>
+                </div>
+            }
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeLG="8">
+        <RadzenCard class="activity-card">
+            <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin-bottom:20px;">
+                أحدث الأنشطة
+            </RadzenText>
+
+            <RadzenDataGrid Data="@recentActivities"
+                            TItem="Activity"
+                            AllowPaging="true"
+                            PageSize="5"
+                            GridLines="DataGridGridLines.None"
+                            Class="custom-datagrid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Activity" Property="Id" Title="رقم العملية" Width="100px" />
+                    <RadzenDataGridColumn TItem="Activity" Property="Service" Title="الخدمة" />
+                    <RadzenDataGridColumn TItem="Activity" Property="Phone" Title="رقم الهاتف" />
+                    <RadzenDataGridColumn TItem="Activity" Property="Amount" Title="المبلغ">
+                        <Template Context="data">
+                            <span style="color:#324755; font-weight:700;">@data.Amount ₪</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Activity" Property="Date" Title="التاريخ" />
+                    <RadzenDataGridColumn TItem="Activity" Property="Status" Title="الحالة">
+                        <Template Context="data">
+                            <RadzenBadge Text="@data.Status"
+                                         BadgeStyle="@(data.Status == "مكتمل" ? BadgeStyle.Success : data.Status == "قيد المعالجة" ? BadgeStyle.Warning : BadgeStyle.Info)"
+                                         Shade="Shade.Lighter" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+<RadzenRow Gap="1rem" Style="margin-top:25px;">
+    @foreach (var service in quickServices)
+    {
+        <RadzenColumn Size="12" SizeMD="4" SizeLG="2">
+            <RadzenCard class="quick-service-card" @onclick="@(() => NavigateToService(service.Path))">
+                <div class="service-icon-circle">
+                    <RadzenIcon Icon="@service.Icon" Style="color:white; font-size:28px;" />
+                </div>
+                <RadzenText TextStyle="TextStyle.H6" Style="margin-top:10px; font-weight:700; color:white;">@service.Name</RadzenText>
+            </RadzenCard>
+        </RadzenColumn>
+    }
+</RadzenRow>
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        padding: 20px 30px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1);
+        margin-bottom: 25px;
+    }
+
+    .top-nav-left {
+        flex: 1;
+    }
+
+    .top-nav-center {
+        flex: 2;
+        display: flex;
+        justify-content: center;
+        margin: 0 20px;
+    }
+
+    .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 700px;
+    }
+
+    .compact-stat-card {
+        background: white !important;
+        border: 1px solid var(--fossil) !important;
+        border-radius: 14px !important;
+        padding: 24px 20px !important;
+        text-align: center;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.08) !important;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        color: var(--drab);
+    }
+
+        .compact-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(135, 188, 191, 0.05);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .compact-stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .compact-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(50, 71, 85, 0.2) !important;
+            border-color: var(--sage) !important;
+        }
+
+    .compact-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--drab);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(50, 71, 85, 0.3);
+    }
+
+    .compact-stat-card:hover .compact-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--rust);
+    }
+
+    .equal-height-row {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .info-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 25px !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+        height: 100%;
+        color: var(--drab);
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: var(--ice);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+        color: var(--drab);
+    }
+
+        .stat-item:hover {
+            background: var(--fossil);
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(50, 71, 85, 0.1);
+        }
+
+    .stat-item-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--rust);
+        box-shadow: 0 2px 8px rgba(217, 125, 84, 0.3);
+    }
+
+    .stat-badge.success {
+        background: rgba(135, 188, 191, 0.2);
+        color: var(--drab);
+    }
+
+    .stat-badge.warning {
+        background: rgba(217, 125, 84, 0.2);
+        color: var(--drab);
+    }
+
+    .activity-card {
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1);
+        border: none;
+        padding: 20px;
+        background-color: #fff;
+        transition: all 0.3s ease-in-out;
+        height: 100%;
+        color: var(--drab);
+    }
+
+        .activity-card:hover {
+            box-shadow: 0 4px 15px rgba(50, 71, 85, 0.15);
+            transform: translateY(-3px);
+        }
+
+    .custom-datagrid .rz-datatable-header {
+        background-color: var(--ice);
+        color: var(--drab);
+        font-weight: 700;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .custom-datagrid .rz-datatable-data > tr:hover {
+        background-color: rgba(135, 188, 191, 0.1);
+    }
+
+    .quick-service-card {
+        background: var(--drab) !important;
+        border-radius: 16px;
+        padding: 28px 20px;
+        text-align: center;
+        cursor: pointer;
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        color: white;
+        border: none !important;
+        box-shadow: 0 4px 15px rgba(50, 71, 85, 0.3) !important;
+    }
+
+        .quick-service-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(50, 71, 85, 0.4) !important;
+            background: var(--rust) !important;
+        }
+
+    .service-icon-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        transition: all 0.3s ease;
+        background: rgba(255,255,255,0.2);
+    }
+
+    .quick-service-card:hover .service-icon-circle {
+        transform: scale(1.15);
+        background: rgba(255,255,255,0.3);
+    }
+
+    @@media (max-width: 768px) {
+        .top-nav {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .top-nav-center {
+            width: 100%;
+            margin: 0;
+        }
+    }
+</style>

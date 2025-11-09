@@ -1,0 +1,28 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <div style="text-align:center; padding:50px;">
+                <RadzenText TextStyle="TextStyle.H3" Style="color:#3d5a80; margin-bottom:20px;">
+                    ÇáÕİÍÉ ÛíÑ ãæÌæÏÉ
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body1" Style="color:#6c757d; margin-bottom:30px;">
+                    ÚĞÑÇğ¡ ÇáÕİÍÉ ÇáÊí ÊÈÍË ÚäåÇ ÛíÑ ãÊæİÑÉ
+                </RadzenText>
+                <RadzenButton Text="ÇáÚæÏÉ ááÕİÍÉ ÇáÑÆíÓíÉ"
+                              Icon="home"
+                              ButtonStyle="ButtonStyle.Success"
+                              Click="@(() => Navigation.NavigateTo("/dashboard"))"
+                              Style="background:linear-gradient(135deg, #3d5a80 0%, #98c1d9 100%) !important; border:none !important; border-radius:12px !important; padding:12px 30px !important; font-weight:600 !important;" />
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    [Inject] NavigationManager Navigation { get; set; }
+}

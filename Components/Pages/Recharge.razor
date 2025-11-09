@@ -1,0 +1,448 @@
+﻿@page "/recharge"
+@using Radzen
+@using Radzen.Blazor
+@using FluentValidation
+@inject NavigationManager Navigation
+
+<PageTitle>شحن رصيد - المنصة الإلكترونية</PageTitle>
+
+<div class="top-nav">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:#324755; font-weight:700; margin:0;">
+            شحن رصيد
+        </RadzenText>
+    </div>
+    <div class="top-nav-right">
+        <RadzenButton Icon="arrow_back" Text="رجوع" ButtonStyle="ButtonStyle.Light"
+                      Click="@(() => Navigation.NavigateTo("/dashboard"))"
+                      Style="border-radius:10px; padding:10px 20px; border:1px solid #C8D1D3;" />
+    </div>
+</div>
+
+<RadzenRow Gap="1.5rem">
+    <RadzenColumn Size="12" SizeLG="4">
+        <RadzenCard class="balance-card-modern">
+            <div class="balance-header">
+                <RadzenIcon Icon="account_balance_wallet" Style="font-size:40px; color:white;" />
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-top:10px;">
+                    الرصيد المتوفر
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H3" Style="color:white; font-weight:700; margin:10px 0;">
+                    1,800.70 ₪
+                </RadzenText>
+            </div>
+
+            <div class="balance-actions">
+                <RadzenButton Text="شحن رصيد" Icon="add" ButtonStyle="ButtonStyle.Success"
+                              class="action-btn-primary"
+                              Style="width:100%; margin-bottom:10px;" />
+                <RadzenButton Text="طلب سحب" Icon="remove" ButtonStyle="ButtonStyle.Warning" Variant="Variant.Outlined"
+                              class="action-btn"
+                              Click="@(() => Navigation.NavigateTo("/withdraw-balance"))"
+                              Style="width:100%; margin-bottom:10px;" />
+            
+            </div>
+
+            <div class="balance-details">
+                <div class="balance-detail-item">
+                    <RadzenIcon Icon="lock" Style="color:#87BCBF; font-size:18px;" />
+                    <span>حجوزات</span>
+                    <strong>0.00 ₪</strong>
+                </div>
+                <div class="balance-detail-item">
+                    <RadzenIcon Icon="block" Style="color:#D97D54; font-size:18px;" />
+                    <span>تجميد</span>
+                    <strong>0.00 ₪</strong>
+                </div>
+            </div>
+        </RadzenCard>
+
+        <RadzenCard class="user-info-card">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem">
+                <RadzenImage Path="images/user-avatar.png"
+                             Style="width:60px; height:60px; border-radius:50%; border:3px solid #87BCBF;"
+                             AlternateText="User" />
+                <div>
+                    <RadzenText TextStyle="TextStyle.Body1" Style="color:#324755; font-weight:700; margin:0;">
+                        أحمد محمد
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:#B9B0A2; margin:5px 0;">
+                        +970592978629
+                    </RadzenText>
+                    <RadzenBadge Text="وكيل معتمد"
+                                 BadgeStyle="BadgeStyle.Success"
+                                 Style="background:#87BCBF; color:#324755; font-weight:600;" />
+                </div>
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeLG="8">
+        <RadzenCard class="recharge-form-card">
+            <RadzenText TextStyle="TextStyle.H5" Style="color:#324755; font-weight:700; margin-bottom:25px;">
+                نموذج شحن الرصيد
+            </RadzenText>
+
+            <EditForm Model="@rechargeModel" OnValidSubmit="@HandleRecharge">
+                <FluentValidationValidator />
+
+                <RadzenRow Gap="1.5rem">
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field-modern">
+                            <RadzenLabel Text="نوع الخدمة" Style="font-weight:600; color:#324755; margin-bottom:8px; display:block;" />
+                            <RadzenDropDown @bind-Value="rechargeModel.ServiceType"
+                                            Data="@serviceTypes"
+                                            Placeholder="اختر نوع الخدمة"
+                                            Style="width:100%; border-radius:10px; border:2px solid #C8D1D3;" />
+                            <ValidationMessage For="@(() => rechargeModel.ServiceType)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field-modern">
+                            <RadzenLabel Text="الإسم المستعار (Alias)" Style="font-weight:600; color:#324755; margin-bottom:8px; display:block;" />
+                            <RadzenTextBox @bind-Value="rechargeModel.Alias"
+                                           Placeholder="أدخل الاسم المستعار"
+                                           Style="width:100%; border-radius:10px; border:2px solid #C8D1D3;" />
+                            <ValidationMessage For="@(() => rechargeModel.Alias)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field-modern">
+                            <RadzenLabel Text="رقم الهاتف المحمول" Style="font-weight:600; color:#324755; margin-bottom:8px; display:block;" />
+                            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                                <RadzenDropDown @bind-Value="rechargeModel.CountryCode"
+                                                Data="@countryCodes"
+                                                Placeholder="05"
+                                                Style="width:100px; border-radius:10px; border:2px solid #C8D1D3;" />
+                                <RadzenTextBox @bind-Value="rechargeModel.PhoneNumber"
+                                               Placeholder="XXXXXXX"
+                                               Style="flex:1; border-radius:10px; border:2px solid #C8D1D3;" />
+                            </RadzenStack>
+                            <ValidationMessage For="@(() => rechargeModel.PhoneNumber)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <div class="form-field-modern">
+                            <RadzenLabel Text="المبلغ (شيكل)" Style="font-weight:600; color:#324755; margin-bottom:8px; display:block;" />
+                            <RadzenNumeric @bind-Value="rechargeModel.Amount"
+                                           Placeholder="أدخل المبلغ"
+                                           ShowUpDown="false"
+                                           Style="width:100%; border-radius:10px; border:2px solid #C8D1D3;" />
+                            <ValidationMessage For="@(() => rechargeModel.Amount)" />
+                        </div>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12">
+                        <RadzenText TextStyle="TextStyle.Body2" Style="color:#B9B0A2; margin-bottom:12px; font-weight:600;">
+                            مبالغ سريعة:
+                        </RadzenText>
+                        <div class="quick-amount-grid">
+                            <RadzenButton Text="10 ₪" Click="@(() => SetAmount(10))"
+                                          ButtonStyle="ButtonStyle.Info" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#87BCBF; color:#324755;" />
+                            <RadzenButton Text="15 ₪" Click="@(() => SetAmount(15))"
+                                          ButtonStyle="ButtonStyle.Info" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#87BCBF; color:#324755;" />
+                            <RadzenButton Text="20 ₪" Click="@(() => SetAmount(20))"
+                                          ButtonStyle="ButtonStyle.Info" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#87BCBF; color:#324755;" />
+                            <RadzenButton Text="25 ₪" Click="@(() => SetAmount(25))"
+                                          ButtonStyle="ButtonStyle.Warning" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#D97D54; color:#324755;" />
+                            <RadzenButton Text="50 ₪" Click="@(() => SetAmount(50))"
+                                          ButtonStyle="ButtonStyle.Warning" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#D97D54; color:#324755;" />
+                            <RadzenButton Text="100 ₪" Click="@(() => SetAmount(100))"
+                                          ButtonStyle="ButtonStyle.Secondary" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#324755; color:#324755;" />
+                            <RadzenButton Text="200 ₪" Click="@(() => SetAmount(200))"
+                                          ButtonStyle="ButtonStyle.Secondary" Variant="Variant.Outlined"
+                                          Style="border-radius:10px; font-weight:600; border-width:2px; border-color:#324755; color:#324755;" />
+                        </div>
+                    </RadzenColumn>
+
+                    @if (!string.IsNullOrEmpty(successMessage))
+                    {
+                        <RadzenColumn Size="12">
+                            <RadzenAlert AlertStyle="AlertStyle.Success" Shade="Shade.Lighter"
+                                         Variant="Variant.Flat" Style="border-radius:12px; background:rgba(135,188,191,0.2); border:2px solid #87BCBF; color:#324755;">
+                                <RadzenIcon Icon="check_circle" /> @successMessage
+                            </RadzenAlert>
+                        </RadzenColumn>
+                    }
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <RadzenColumn Size="12">
+                            <RadzenAlert AlertStyle="AlertStyle.Danger" Shade="Shade.Lighter"
+                                         Variant="Variant.Flat" Style="border-radius:12px; background:rgba(217,125,84,0.2); border:2px solid #D97D54; color:#D97D54;">
+                                <RadzenIcon Icon="error" /> @errorMessage
+                            </RadzenAlert>
+                        </RadzenColumn>
+                    }
+
+                    <RadzenColumn Size="12">
+                        <RadzenButton ButtonType="ButtonType.Submit"
+                                      Text="تنفيذ عملية الشحن"
+                                      Icon="send"
+                                      ButtonStyle="ButtonStyle.Success"
+                                      Disabled="@isLoading"
+                                      class="submit-btn"
+                                      Style="width:100%; padding:16px; font-size:17px; font-weight:700; border-radius:12px;">
+                            @if (isLoading)
+                            {
+                                <RadzenProgressBarCircular ShowValue="false"
+                                                           Mode="ProgressBarMode.Indeterminate"
+                                                           Size="ProgressBarCircularSize.Small" />
+                                <span style="margin-right:10px;">جاري المعالجة...</span>
+                            }
+                        </RadzenButton>
+                    </RadzenColumn>
+                </RadzenRow>
+            </EditForm>
+        </RadzenCard>
+
+        <RadzenCard class="transactions-card">
+            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" AlignItems="AlignItems.Center" Style="margin-bottom:20px;">
+                <RadzenText TextStyle="TextStyle.H6" Style="color:#324755; font-weight:700; margin:0;">
+                    آخر العمليات اليوم
+                </RadzenText>
+                <RadzenLink Path="/transactions" Text="عرض الكل" Style="color:#324755; font-weight:600;" />
+            </RadzenStack>
+
+            <RadzenDataGrid Data="@recentTransactions" TItem="Transaction"
+                            AllowPaging="true" PageSize="5"
+                            GridLines="DataGridGridLines.None"
+                            Style="border-radius:12px;">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Id" Title="#" Width="60px">
+                        <Template Context="data">
+                            <div class="transaction-id">@data.Id</div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="PhoneNumber" Title="رقم الهاتف">
+                        <Template Context="data">
+                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                                <div class="phone-icon">
+                                    <RadzenIcon Icon="phone" Style="color:#324755; font-size:16px;" />
+                                </div>
+                                <span style="font-weight:600;">@data.PhoneNumber</span>
+                            </RadzenStack>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Amount" Title="المبلغ">
+                        <Template Context="data">
+                            <span style="color:#324755; font-weight:700; font-size:15px;">@data.Amount ₪</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Date" Title="التاريخ">
+                        <Template Context="data">
+                            <span style="color:#B9B0A2; font-size:14px;">@data.Date</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Status" Title="الحالة">
+                        <Template Context="data">
+                            <RadzenBadge Text="@data.Status"
+                                         BadgeStyle="@(data.Status == "مكتمل" ? BadgeStyle.Success : BadgeStyle.Warning)"
+                                         Shade="Shade.Lighter"
+                                         Style="padding:6px 14px; font-weight:600;" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Title="إجراءات" Width="100px">
+                        <Template Context="data">
+                            <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat"
+                                          Size="ButtonSize.Small" Style="border-radius:8px;" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+    }
+
+    .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 20px 25px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1);
+        margin-bottom: 25px;
+    }
+
+    .balance-card-modern {
+        background: var(--drab) !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 4px 20px rgba(50,71,85,0.3) !important;
+        margin-bottom: 20px;
+    }
+
+    .balance-header {
+        text-align: center;
+        padding-bottom: 25px;
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+        margin-bottom: 20px;
+    }
+
+    .balance-actions {
+        margin-bottom: 20px;
+    }
+
+    .action-btn-primary {
+        background: var(--rust) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 12px 20px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .action-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217,125,84,0.4) !important;
+        }
+
+    .action-btn {
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        padding: 12px 20px !important;
+        transition: all 0.3s ease !important;
+        border-color: var(--sage) !important;
+        color: white !important;
+    }
+
+    .balance-details {
+        background: rgba(135,188,191,0.1);
+        border-radius: 12px;
+        padding: 15px;
+    }
+
+    .balance-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        color: rgba(255,255,255,0.9);
+    }
+
+        .balance-detail-item span {
+            flex: 1;
+        }
+
+        .balance-detail-item strong {
+            color: white;
+            font-weight: 700;
+        }
+
+    .user-info-card {
+        background: white !important;
+        border: 2px solid var(--fossil) !important;
+        border-radius: 16px !important;
+        padding: 20px !important;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1) !important;
+    }
+
+    .recharge-form-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 30px !important;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1) !important;
+        margin-bottom: 20px;
+    }
+
+    .form-field-modern {
+        margin-bottom: 0;
+    }
+
+    .quick-amount-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 10px;
+    }
+
+    .transactions-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 25px !important;
+        box-shadow: 0 2px 12px rgba(50,71,85,0.1) !important;
+    }
+
+    .transaction-id {
+        width: 35px;
+        height: 35px;
+        background: rgba(50,71,85,0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--drab);
+    }
+
+    .phone-icon {
+        width: 35px;
+        height: 35px;
+        background: rgba(135,188,191,0.2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .submit-btn {
+        background: var(--drab) !important;
+        border: none !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50,71,85,0.4) !important;
+            background: var(--rust) !important;
+        }
+
+    .validation-message {
+        color: var(--rust) !important;
+        background: rgba(217,125,84,0.1);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px !important;
+        margin-top: 8px !important;
+        display: block !important;
+        font-weight: 600 !important;
+        border-right: 3px solid var(--rust);
+    }
+
+    @@media (max-width: 768px) {
+        .top-nav
+
+    {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .quick-amount-grid {
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    }
+
+    }
+</style>
+

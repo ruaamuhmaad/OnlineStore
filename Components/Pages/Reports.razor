@@ -1,0 +1,603 @@
+﻿@page "/reports"
+@using Radzen
+@using Radzen.Blazor
+
+<PageTitle>التقارير - المنصة الإلكترونية</PageTitle>
+<div class="top-nav" dir="rtl">
+    <div class="top-nav-left">
+        <RadzenText TextStyle="TextStyle.H4" Style="color:var(--drab); font-weight:700; margin:0;">
+            التقارير المالية
+        </RadzenText>
+    </div>
+    
+</div>
+
+
+<RadzenRow Gap="1.5rem" Style="margin-top:25px;" dir="rtl">
+    <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+        <RadzenCard class="summary-card income-card">
+            <div class="card-icon">
+                <RadzenIcon Icon="trending_up" Style="font-size:32px; color:white;" />
+            </div>
+            <div class="card-content">
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-bottom:8px;">
+                    إجمالي الدخل
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H4" Style="color:white; font-weight:700; margin:0;">
+                    8,500 ₪
+                </RadzenText>
+                <div class="trend-badge positive">
+                    <RadzenIcon Icon="arrow_upward" Style="font-size:14px;" />
+                    <span>+18%</span>
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+        <RadzenCard class="summary-card expense-card">
+            <div class="card-icon">
+                <RadzenIcon Icon="trending_down" Style="font-size:32px; color:white;" />
+            </div>
+            <div class="card-content">
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-bottom:8px;">
+                    إجمالي المصروفات
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H4" Style="color:white; font-weight:700; margin:0;">
+                    4,900 ₪
+                </RadzenText>
+                <div class="trend-badge negative">
+                    <RadzenIcon Icon="arrow_downward" Style="font-size:14px;" />
+                    <span>-5%</span>
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+        <RadzenCard class="summary-card savings-card">
+            <div class="card-icon">
+                <RadzenIcon Icon="savings" Style="font-size:32px; color:white;" />
+            </div>
+            <div class="card-content">
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-bottom:8px;">
+                    الأرباح الصافية
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H4" Style="color:white; font-weight:700; margin:0;">
+                    3,600 ₪
+                </RadzenText>
+                <div class="trend-badge positive">
+                    <RadzenIcon Icon="arrow_upward" Style="font-size:14px;" />
+                    <span>+12%</span>
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+        <RadzenCard class="summary-card balance-card">
+            <div class="card-icon">
+                <RadzenIcon Icon="account_balance" Style="font-size:32px; color:white;" />
+            </div>
+            <div class="card-content">
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin-bottom:8px;">
+                    الرصيد المتوفر
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.H4" Style="color:white; font-weight:700; margin:0;">
+                    1,800 ₪
+                </RadzenText>
+                <div class="trend-badge positive">
+                    <RadzenIcon Icon="arrow_upward" Style="font-size:14px;" />
+                    <span>+8%</span>
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+<RadzenRow Gap="1.5rem" Style="margin-top:25px;" dir="rtl">
+    <RadzenColumn Size="12" SizeLG="8">
+        <RadzenCard class="chart-card">
+            <div class="card-header">
+                <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                    التدفق النقدي الشهري
+                </RadzenText>
+                <RadzenDropDown Data="@chartPeriods" @bind-Value="@selectedChartPeriod" Style="width:150px; border-radius:10px;" />
+            </div>
+
+            <div class="chart-container">
+               
+                <div class="modern-chart">
+                    @foreach (var month in chartData)
+                    {
+                        <div class="chart-bar-group">
+                            <div class="chart-bars">
+                                <div class="chart-bar income-bar"
+                                     style="height:@(month.Income * 100 / 3000)%;"
+                                     title="@month.Income ₪">
+                                    <span class="bar-value">@month.Income</span>
+                                </div>
+                                <div class="chart-bar expense-bar"
+                                     style="height:@(month.Expense * 100 / 3000)%;"
+                                     title="@month.Expense ₪">
+                                    <span class="bar-value">@month.Expense</span>
+                                </div>
+                            </div>
+                            <div class="chart-label">@month.Month</div>
+                        </div>
+                    }
+                </div>
+
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot income-legend"></span>
+                        <span>الدخل</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot expense-legend"></span>
+                        <span>المصروفات</span>
+                    </div>
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeLG="4">
+        <RadzenCard class="chart-card" Style="height:100%;">
+            <div class="card-header">
+                <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                    تفصيل الإيرادات
+                </RadzenText>
+            </div>
+
+            <div class="category-breakdown">
+                @foreach (var category in categories)
+                {
+                    <div class="category-item">
+                        <div class="category-header">
+                            <div class="category-icon" style="background:@category.Color;">
+                                <RadzenIcon Icon="@category.Icon" Style="color:white; font-size:18px;" />
+                            </div>
+                            <div class="category-info">
+                                <div class="category-name">@category.Name</div>
+                                <div class="category-amount">@category.Amount ₪</div>
+                            </div>
+                            <div class="category-percentage">@category.Percentage%</div>
+                        </div>
+                        <div class="category-progress">
+                            <div class="progress-bar" style="width:@category.Percentage%; background:@category.Color;"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+
+<RadzenRow Gap="1.5rem" Style="margin-top:25px; margin-bottom:30px;" dir="rtl">
+    <RadzenColumn Size="12">
+        <RadzenCard class="transactions-card">
+            <div class="card-header">
+                <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                    الحركات الأخيرة
+                </RadzenText>
+                <RadzenButton Text="هذا الشهر" Icon="arrow_drop_down" Variant="Variant.Text" Size="ButtonSize.Small" />
+            </div>
+
+            <RadzenDataGrid Data="@transactions" TItem="Transaction"
+                            AllowPaging="true" PageSize="10"
+                            GridLines="DataGridGridLines.None"
+                            Class="custom-grid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Transaction" Title="اسم الحركة" Width="250px">
+                        <Template Context="data">
+                            <div class="transaction-info">
+                                <div class="transaction-icon" style="background:@data.IconBg;">
+                                    <RadzenIcon Icon="@data.Icon" Style="color:white; font-size:18px;" />
+                                </div>
+                                <div>
+                                    <div class="transaction-name">@data.Name</div>
+                                    <div class="transaction-category">@data.Category</div>
+                                </div>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Date" Title="التاريخ والوقت" />
+                    <RadzenDataGridColumn TItem="Transaction" Property="Amount" Title="المبلغ">
+                        <Template Context="data">
+                            <span style="color:@(data.Amount > 0 ? "var(--drab)" : "var(--rust)"); font-weight:700; font-size:15px;">
+                                @(data.Amount > 0 ? "+" : "")@data.Amount ₪
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Transaction" Property="Status" Title="الحالة">
+                        <Template Context="data">
+                            <RadzenBadge Text="@data.Status"
+                                         BadgeStyle="@(data.Status == "مكتمل" ? BadgeStyle.Success : BadgeStyle.Warning)"
+                                         Shade="Shade.Lighter"
+                                         Style="padding:6px 12px; font-weight:600; border-radius:20px;" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
+
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        padding: 20px 30px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1);
+        margin-bottom: 25px;
+    }
+
+    .top-nav-right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .export-btn {
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        background: linear-gradient(135deg, var(--drab) 0%, var(--sage) 100%) !important;
+        border: none !important;
+    }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 71, 85, 0.3) !important;
+        }
+
+  
+    .summary-card {
+        border-radius: 16px !important;
+        padding: 25px !important;
+        border: none !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+    }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .summary-card:hover::before {
+            opacity: 1;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2) !important;
+        }
+
+    .income-card {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%);
+    }
+
+    .expense-card {
+        background: linear-gradient(135deg, var(--rust) 0%, var(--sage) 100%);
+    }
+
+    .savings-card {
+        background: linear-gradient(135deg, var(--sage) 0%, var(--drab) 100%);
+    }
+
+    .balance-card {
+        background: linear-gradient(135deg, var(--drab-dark) 0%, var(--drab) 100%);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .card-content {
+        flex: 1;
+        margin-right: 20px;
+    }
+
+    .trend-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+ 
+    .chart-card {
+        background: white !important;
+        border-radius: 16px !important;
+        padding: 25px !important;
+        border: none !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .chart-container {
+        position: relative;
+    }
+
+    .modern-chart {
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        height: 300px;
+        padding: 20px 10px;
+        background: linear-gradient(180deg, rgba(135, 188, 191, 0.05) 0%, transparent 100%);
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .chart-bar-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        max-width: 80px;
+    }
+
+    .chart-bars {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        height: 250px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .chart-bar {
+        width: 30px;
+        border-radius: 8px 8px 0 0;
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 5px;
+    }
+
+        .chart-bar:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+    .income-bar {
+        background: linear-gradient(180deg, var(--drab) 0%, var(--sage) 100%);
+    }
+
+    .expense-bar {
+        background: linear-gradient(180deg, var(--rust) 0%, var(--sage) 100%);
+    }
+
+    .bar-value {
+        font-size: 11px;
+        font-weight: 700;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .chart-label {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--sand);
+        font-weight: 600;
+    }
+
+    .chart-legend {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--sand);
+        font-weight: 600;
+    }
+
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .income-legend {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--sage) 100%);
+    }
+
+    .expense-legend {
+        background: linear-gradient(135deg, var(--rust) 0%, var(--sage) 100%);
+    }
+
+
+    .category-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .category-item {
+        padding: 15px;
+        background: var(--ice);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .category-item:hover {
+            background: var(--fossil);
+            transform: translateX(-3px);
+        }
+
+    .category-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .category-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .category-info {
+        flex: 1;
+    }
+
+    .category-name {
+        font-weight: 600;
+        color: var(--drab);
+        font-size: 14px;
+    }
+
+    .category-amount {
+        color: var(--sand);
+        font-size: 13px;
+    }
+
+    .category-percentage {
+        font-weight: 700;
+        color: var(--drab);
+        font-size: 16px;
+    }
+
+    .category-progress {
+        height: 8px;
+        background: var(--fossil);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
+
+
+    .transactions-card {
+        background: white !important;
+        border-radius: 16px !important;
+        padding: 25px !important;
+        border: none !important;
+        box-shadow: 0 2px 12px rgba(50, 71, 85, 0.1) !important;
+    }
+
+    .transaction-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .transaction-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .transaction-name {
+        font-weight: 600;
+        color: var(--drab);
+        font-size: 14px;
+    }
+
+    .transaction-category {
+        color: var(--sand);
+        font-size: 12px;
+    }
+
+    .custom-grid .rz-datatable-header {
+        background-color: var(--ice);
+        color: var(--drab);
+        font-weight: 700;
+    }
+
+    .custom-grid .rz-datatable-data > tr:hover {
+        background-color: rgba(135, 188, 191, 0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .top-nav
+
+    {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .top-nav-right {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .modern-chart {
+        height: 250px;
+    }
+
+    .chart-bars {
+        height: 200px;
+    }
+
+    }
+</style>

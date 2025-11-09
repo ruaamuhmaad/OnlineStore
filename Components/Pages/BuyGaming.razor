@@ -1,0 +1,389 @@
+﻿@page "/buy-gaming-card"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>شراء بطاقة - المنصة الإلكترونية</PageTitle>
+
+<div class="purchase-container">
+    <RadzenCard class="purchase-card">
+        <div class="purchase-header">
+            <div class="header-icon-gaming">
+                <RadzenIcon Icon="sports_esports" Style="font-size:42px; color:white;" />
+            </div>
+            <RadzenText TextStyle="TextStyle.H4" Style="color:var(--drab); font-weight:700; margin:15px 0 5px 0;">
+                شراء بطاقة ألعاب
+            </RadzenText>
+            <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin:0;">
+                يرجى تعبئة البيانات التالية لإتمام عملية الشراء
+            </RadzenText>
+        </div>
+
+        <div class="card-info-box-gaming">
+            <div class="card-info-header">
+                <div class="game-icon-small">
+                    <RadzenIcon Icon="gamepad" Style="color:white; font-size:28px;" />
+                </div>
+                <div style="flex:1;">
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin:0; font-size:11px;">
+                        البطاقة المختارة
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.H6" Style="color:white; font-weight:700; margin:2px 0 0 0;">
+                        @cardName
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:rgba(255,255,255,0.95); margin:0; font-size:13px;">
+                        @cardAmount
+                    </RadzenText>
+                </div>
+                <div class="price-badge-gaming">
+                    <RadzenText TextStyle="TextStyle.Caption" Style="color:rgba(255,255,255,0.9); margin:0; font-size:10px;">
+                        السعر
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.H5" Style="color:white; font-weight:700; margin:0;">
+                        @cardPrice ₪
+                    </RadzenText>
+                </div>
+            </div>
+        </div>
+
+        <div class="purchase-form">
+            <div class="form-group-gaming">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    نوع الحساب *
+                </RadzenText>
+                <RadzenDropDown @bind-Value="@accountType"
+                                Data="@accountTypes"
+                                Style="width:100%; border-radius:10px; border:2px solid var(--fossil);"
+                                Placeholder="اختر نوع الحساب" />
+            </div>
+
+            <div class="form-group-gaming">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    معرف اللاعب (Player ID) *
+                </RadzenText>
+                <RadzenTextBox @bind-Value="@playerId"
+                               Placeholder="أدخل معرف اللاعب الخاص بك"
+                               Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--sand); margin:5px 0 0 0; font-size:11px;">
+                    يمكنك العثور على معرف اللاعب في إعدادات اللعبة
+                </RadzenText>
+            </div>
+
+            <div class="form-group-gaming">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    رقم الهاتف للتواصل *
+                </RadzenText>
+                <div style="display:flex; gap:10px;">
+                    <RadzenDropDown @bind-Value="@phonePrefix"
+                                    Data="@phonePrefixes"
+                                    Style="width:120px; border-radius:10px; border:2px solid var(--fossil);" />
+                    <RadzenTextBox @bind-Value="@phoneNumber"
+                                   Placeholder="XXXXXXX"
+                                   Maxlength="7"
+                                   Style="flex:1; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                </div>
+            </div>
+
+            <div class="form-group-gaming">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    البريد الإلكتروني (اختياري)
+                </RadzenText>
+                <RadzenTextBox @bind-Value="@email"
+                               Placeholder="example@email.com"
+                               Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+            </div>
+
+            <div class="form-group-gaming">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    ملاحظات إضافية (اختياري)
+                </RadzenText>
+                <RadzenTextArea @bind-Value="@notes"
+                                Placeholder="أي ملاحظات إضافية..."
+                                Rows="3"
+                                Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+            </div>
+
+            <div class="payment-method-section">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:700; margin-bottom:12px;">
+                    طريقة الدفع *
+                </RadzenText>
+                <div class="payment-options">
+                    <label class="payment-option @(paymentMethod == "wallet" ? "active" : "")"
+                           @onclick='() => paymentMethod = "wallet"'>
+                        <RadzenIcon Icon="account_balance_wallet" Style="font-size:24px; color:var(--drab);" />
+                        <span>المحفظة الإلكترونية</span>
+                        @if (paymentMethod == "wallet")
+                        {
+                            <RadzenIcon Icon="check_circle" Style="color:var(--sage); font-size:20px; position:absolute; top:10px; left:10px;" />
+                        }
+                    </label>
+
+                    <label class="payment-option @(paymentMethod == "card" ? "active" : "")"
+                           @onclick='() => paymentMethod = "card"'>
+                        <RadzenIcon Icon="credit_card" Style="font-size:24px; color:var(--drab);" />
+                        <span>بطاقة ائتمان</span>
+                        @if (paymentMethod == "card")
+                        {
+                            <RadzenIcon Icon="check_circle" Style="color:var(--sage); font-size:20px; position:absolute; top:10px; left:10px;" />
+                        }
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group-gaming">
+                <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                    <RadzenCheckBox @bind-Value="@acceptTerms" Style="width:20px; height:20px;" />
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin:0;">
+                        أوافق على <a href="#" style="color:var(--drab); font-weight:600;">الشروط والأحكام</a> وسياسة الاستبدال
+                    </RadzenText>
+                </label>
+            </div>
+        </div>
+
+        <div class="summary-box-gaming">
+            <div class="summary-row">
+                <span>سعر البطاقة:</span>
+                <strong>@cardPrice ₪</strong>
+            </div>
+            <div class="summary-row">
+                <span>رسوم المعالجة:</span>
+                <strong>0 ₪</strong>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row total">
+                <span>المجموع الكلي:</span>
+                <strong style="color:var(--drab); font-size:20px;">@cardPrice ₪</strong>
+            </div>
+        </div>
+
+        <div class="purchase-actions">
+            <RadzenButton Text="إلغاء"
+                          Icon="cancel"
+                          ButtonStyle="ButtonStyle.Light"
+                          Style="width:48%; padding:14px !important; border-radius:10px !important; font-weight:600 !important;"
+                          Click="@Cancel" />
+            <RadzenButton Text="تأكيد الشراء"
+                          Icon="check_circle"
+                          ButtonStyle="ButtonStyle.Success"
+                          Style="width:48%; padding:14px !important; border-radius:10px !important; font-weight:600 !important;"
+                          class="confirm-btn"
+                          Click="@ConfirmPurchase"
+                          Disabled="@(!IsFormValid())" />
+        </div>
+    </RadzenCard>
+</div>
+
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .purchase-container {
+        max-width: 700px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .purchase-card {
+        background: white !important;
+        border-radius: 20px !important;
+        padding: 35px !important;
+        box-shadow: 0 8px 30px rgba(50, 71, 85, 0.15) !important;
+        border: 2px solid var(--fossil) !important;
+    }
+
+    .purchase-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 2px dashed var(--fossil);
+    }
+
+    .header-icon-gaming {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        box-shadow: 0 6px 20px rgba(50, 71, 85, 0.3);
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    }
+
+    .card-info-box-gaming {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--sage) 100%);
+        padding: 20px;
+        border-radius: 14px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(50, 71, 85, 0.2);
+    }
+
+    .card-info-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .game-icon-small {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .price-badge-gaming {
+        text-align: center;
+        background: rgba(255,255,255,0.2);
+        padding: 10px 15px;
+        border-radius: 10px;
+    }
+
+    .purchase-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .form-group-gaming {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .payment-method-section {
+        margin: 10px 0;
+    }
+
+    .payment-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .payment-option {
+        position: relative;
+        padding: 20px;
+        border: 2px solid var(--fossil);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .payment-option:hover {
+            border-color: var(--sage);
+            background: var(--ice);
+        }
+
+        .payment-option.active {
+            border-color: var(--sage);
+            background: rgba(135, 188, 191, 0.1);
+        }
+
+        .payment-option span {
+            font-weight: 600;
+            color: var(--drab);
+        }
+
+    .summary-box-gaming {
+        background: var(--ice);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        color: var(--sand);
+    }
+
+        .summary-row strong {
+            color: var(--drab);
+            font-weight: 700;
+        }
+
+    .summary-divider {
+        height: 2px;
+        background: var(--fossil);
+        margin: 10px 0;
+    }
+
+    .summary-row.total {
+        font-size: 18px;
+        color: var(--drab);
+        font-weight: 700;
+    }
+
+    .purchase-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: space-between;
+    }
+
+    .confirm-btn {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%) !important;
+        border: none !important;
+    }
+
+        .confirm-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50, 71, 85, 0.4) !important;
+        }
+
+    @@media (max-width: 768px) {
+        .purchase-container
+
+    {
+        padding: 10px;
+    }
+
+    .purchase-card {
+        padding: 25px 20px !important;
+    }
+
+    .payment-options {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-actions {
+        flex-direction: column;
+    }
+
+        .purchase-actions .rz-button {
+            width: 100% !important;
+        }
+
+    }
+</style>

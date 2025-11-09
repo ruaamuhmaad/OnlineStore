@@ -1,0 +1,249 @@
+﻿@page "/subscribe-package"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>الاشتراك في الباقة - المنصة الإلكترونية</PageTitle>
+
+<div class="subscription-container">
+    <RadzenCard class="subscription-card">
+        <!-- Header -->
+        <div class="subscription-header">
+            <div class="header-icon">
+                <RadzenIcon Icon="shopping_cart" Style="font-size:40px; color:white;" />
+            </div>
+            <RadzenText TextStyle="TextStyle.H4" Style="color:var(--drab); font-weight:700; margin:15px 0 5px 0;">
+                إتمام الاشتراك
+            </RadzenText>
+            <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin:0;">
+                يرجى تعبئة البيانات التالية لإتمام عملية الاشتراك
+            </RadzenText>
+        </div>
+
+        <!-- Package Info -->
+        <div class="package-info-box">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <div class="info-icon">
+                    <RadzenIcon Icon="signal_cellular_alt" Style="color:white; font-size:24px;" />
+                </div>
+                <div style="flex:1;">
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin:0; font-size:12px;">
+                        الباقة المختارة
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.H6" Style="color:var(--drab); font-weight:700; margin:0;">
+                        @packageName
+                    </RadzenText>
+                </div>
+                <RadzenText TextStyle="TextStyle.H5" Style="color:var(--drab); font-weight:700; margin:0;">
+                    @packagePrice ₪
+                </RadzenText>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="subscription-form">
+            <div class="form-group">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    نوع الإشتراك *
+                </RadzenText>
+                <RadzenDropDown @bind-Value="@subscriptionType"
+                                Data="@subscriptionTypes"
+                                Style="width:100%; border-radius:10px; border:2px solid var(--fossil);"
+                                Placeholder="اختر نوع الإشتراك" />
+            </div>
+
+            <div class="form-group">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    الاسم المستخدم (Alias) *
+                </RadzenText>
+                <RadzenTextBox @bind-Value="@userName"
+                               Placeholder="أدخل الاسم المستخدم"
+                               Style="width:100%; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+            </div>
+
+            <div class="form-group">
+                <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--drab); font-weight:600; margin-bottom:8px;">
+                    رقم الهاتف (المستهدف) *
+                </RadzenText>
+                <div style="display:flex; gap:10px;">
+                    <RadzenDropDown @bind-Value="@phonePrefix"
+                                    Data="@phonePrefixes"
+                                    Style="width:120px; border-radius:10px; border:2px solid var(--fossil);" />
+                    <RadzenTextBox @bind-Value="@phoneNumber"
+                                   Placeholder="XXXXXXX"
+                                   Maxlength="7"
+                                   Style="flex:1; border-radius:10px; border:2px solid var(--fossil); padding:12px;" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                    <RadzenCheckBox @bind-Value="@acceptTerms" Style="width:20px; height:20px;" />
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color:var(--sand); margin:0;">
+                        أوافق على <a href="#" style="color:var(--drab); font-weight:600;">الشروط والأحكام</a>
+                    </RadzenText>
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="subscription-actions">
+            <RadzenButton Text="إلغاء"
+                          Icon="cancel"
+                          ButtonStyle="ButtonStyle.Light"
+                          Style="width:48%; padding:14px !important; border-radius:10px !important; font-weight:600 !important;"
+                          Click="@Cancel" />
+            <RadzenButton Text="تأكيد الاشتراك"
+                          Icon="check_circle"
+                          ButtonStyle="ButtonStyle.Success"
+                          class="confirm-btn"
+                          Style="width:48%; padding:14px !important; border-radius:10px !important; font-weight:600 !important;"
+                          Click="@ConfirmSubscription"
+                          Disabled="@(!IsFormValid())" />
+        </div>
+    </RadzenCard>
+</div>
+
+
+
+<style>
+    :root {
+        --drab: #324755;
+        --rust: #D97D54;
+        --sage: #87BCBF;
+        --ice: #F0F3F4;
+        --fossil: #C8D1D3;
+        --sand: #B9B0A2;
+        --drab-dark: #1f2d38;
+    }
+
+    .subscription-container {
+        max-width: 650px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .subscription-card {
+        background: #ffffff !important;
+        border-radius: 20px !important;
+        padding: 40px 35px !important;
+        box-shadow: 0 8px 30px rgba(50, 71, 85, 0.15) !important;
+        border: 2px solid var(--fossil) !important;
+        transition: all 0.4s ease;
+    }
+
+        .subscription-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(50, 71, 85, 0.25) !important;
+        }
+
+    .subscription-header {
+        text-align: center;
+        margin-bottom: 35px;
+        padding-bottom: 25px;
+        border-bottom: 2px dashed var(--fossil);
+    }
+
+    .header-icon {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        box-shadow: 0 6px 20px rgba(50, 71, 85, 0.3);
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    }
+
+    .package-info-box {
+        background: linear-gradient(135deg, rgba(50, 71, 85, 0.08) 0%, rgba(50, 71, 85, 0.03) 100%);
+        padding: 20px;
+        border-radius: 14px;
+        margin-bottom: 30px;
+        border: 2px solid var(--fossil);
+    }
+
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(50, 71, 85, 0.3);
+    }
+
+    .subscription-form {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .subscription-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: space-between;
+        padding-top: 20px;
+        border-top: 2px dashed var(--fossil);
+    }
+
+    .confirm-btn {
+        background: linear-gradient(135deg, var(--drab) 0%, var(--drab-dark) 100%) !important;
+        border: none !important;
+    }
+
+        .confirm-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50, 71, 85, 0.4) !important;
+        }
+
+    /* Focus Effects */
+    .rz-textbox:focus,
+    .rz-dropdown:focus {
+        border-color: var(--sage) !important;
+        box-shadow: 0 0 0 3px rgba(135, 188, 191, 0.1) !important;
+    }
+
+    @@media (max-width: 768px) {
+        .subscription-container
+
+    {
+        padding: 10px;
+    }
+
+    .subscription-card {
+        padding: 25px 20px !important;
+    }
+
+    .subscription-actions {
+        flex-direction: column;
+    }
+
+        .subscription-actions .rz-button {
+            width: 100% !important;
+        }
+
+    }
+</style>
